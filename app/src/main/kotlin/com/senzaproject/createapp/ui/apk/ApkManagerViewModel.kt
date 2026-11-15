@@ -8,6 +8,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.senzaproject.createapp.apk.ApkInfo
 import com.senzaproject.createapp.apk.ApkInfoReader
+import com.senzaproject.createapp.apk.ApkSignCoordinator
+import com.senzaproject.createapp.apk.SignOutcome
+import com.senzaproject.createapp.apk.VerifyOutcome
+import com.senzaproject.createapp.core.signing.FileKeystoreVault
+import com.senzaproject.createapp.core.signing.KeystoreRecord
+import com.senzaproject.createapp.core.signing.SignatureReport
+import com.senzaproject.createapp.core.signing.SigningFailure
 import com.senzaproject.createapp.apk.ApkStager
 import com.senzaproject.createapp.domain.builder.ArtifactEntry
 import com.senzaproject.createapp.domain.builder.ArtifactManager
@@ -41,10 +48,12 @@ enum class ApkMessage {
     PATH_COPIED,
     BUSY,
     DETAILS_UNREADABLE,
+    SIGN_DONE,
+    NO_KEYSTORE,
 }
 
 /** Operasi panjang yang sedang berjalan (menyalin file besar), untuk ditampilkan dengan kemajuan nyata. */
-enum class ApkBusyKind { PREPARE_INSTALL, PREPARE_SHARE, EXPORT, DETAILS }
+enum class ApkBusyKind { PREPARE_INSTALL, PREPARE_SHARE, EXPORT, DETAILS, SIGN, VERIFY }
 
 class ApkBusy(val kind: ApkBusyKind, val fileName: String, val doneBytes: Long, val totalBytes: Long) {
     val fraction: Float
@@ -64,12 +73,24 @@ class ApkExportRequest(val entry: ArtifactEntry, val suggestedName: String) {
 
 class ApkDetails(val entry: ArtifactEntry, val info: ApkInfo?)
 
+/** Dialog pilih keystore. [usableSavedPasswords] berisi id keystore yang passwordnya tersimpan dan masih terbuka. */
+class SignTarget(
+    val entry: ArtifactEntry,
+    val keystores: List<KeystoreRecord>,
+    val usableSavedPasswords: Set<String>,
+    val passwordFailure: Boolean = false,
+)
+
+class SignReport(val fileName: String, val report: SignatureReport, val justSigned: Boolean)
+
 class ApkManagerViewModel(
     private val manager: ArtifactManager,
     private val stager: ApkStager,
     private val settings: BuildSettingsStore,
     private val observeProjects: ObserveProjectsUseCase,
     private val readInfo: suspend (java.io.File) -> ApkInfo?,
+    private val signer: ApkSignCoordinator,
+    private val vault: FileKeystoreVault,
 ) : ViewModel() {
 
     var treeUri: String? by mutableStateOf(settings.sharedTreeUri)
@@ -104,6 +125,15 @@ class ApkManagerViewModel(
         private set
 
     var details: ApkDetails? by mutableStateOf(null)
+        private set
+
+    var signTarget: SignTarget? by mutableStateOf(null)
+        private set
+
+    var signReport: SignReport? by mutableStateOf(null)
+        private set
+
+    var signFailure: SigningFailure? by mutableStateOf(null)
         private set
 
     private var refreshJob: Job? = null
@@ -249,6 +279,102 @@ class ApkManagerViewModel(
                 busy = null
             }
         }
+    }
+
+    // --- Tanda tangan (Tahap 8) ---
+
+    /** Membuka dialog pemilihan keystore untuk menandatangani [entry]. */
+    fun requestSign(entry: ArtifactEntry) {
+        if (!entry.canShare) {
+            message = ApkMessage.SHARE_BLOCKED
+            return
+        }
+        if (busy != null) {
+            message = ApkMessage.BUSY
+            return
+        }
+        viewModelScope.launch {
+            val records = withContext(Dispatchers.IO) { vault.list() }
+            if (records.isEmpty()) {
+                message = ApkMessage.NO_KEYSTORE
+                return@launch
+            }
+            val usable = withContext(Dispatchers.IO) { records.filter { it.passwordSaved && vault.hasUsableSavedPassword(it.id) }.map { it.id }.toSet() }
+            signTarget = SignTarget(entry, records, usable)
+        }
+    }
+
+    fun cancelSign() {
+        signTarget = null
+    }
+
+    /** [password] null berarti memakai password tersimpan. Array password dihapus setelah dipakai. */
+    fun confirmSign(keystoreId: String, password: CharArray?) {
+        val target = signTarget ?: return
+        val uri = treeUri
+        if (uri == null || busy != null) {
+            password?.fill('\u0000')
+            return
+        }
+        signTarget = null
+        signFailure = null
+        busy = ApkBusy(ApkBusyKind.SIGN, target.entry.name, 0L, target.entry.sizeBytes)
+        operationJob = viewModelScope.launch {
+            try {
+                when (val outcome = signer.sign(uri, target.entry, keystoreId, password) { done -> updateProgress(done) }) {
+                    is SignOutcome.Signed -> {
+                        message = ApkMessage.SIGN_DONE
+                        signReport = SignReport(outcome.name, outcome.report, justSigned = true)
+                        refresh()
+                    }
+
+                    is SignOutcome.SigningError -> {
+                        if (outcome.failure == SigningFailure.WRONG_PASSWORD || outcome.failure == SigningFailure.PASSWORD_REQUIRED) {
+                            // Buka lagi dialog agar pengguna bisa mengetik password yang benar.
+                            signTarget = SignTarget(target.entry, target.keystores, target.usableSavedPasswords - keystoreId, passwordFailure = true)
+                        } else {
+                            signFailure = outcome.failure
+                        }
+                    }
+
+                    is SignOutcome.StorageError -> errorMessage = outcome.error
+                }
+            } finally {
+                password?.fill('\u0000')
+                busy = null
+            }
+        }
+    }
+
+    fun verifySignature(entry: ArtifactEntry) {
+        val uri = treeUri ?: return
+        if (!entry.canShare) {
+            message = ApkMessage.SHARE_BLOCKED
+            return
+        }
+        if (busy != null) {
+            message = ApkMessage.BUSY
+            return
+        }
+        busy = ApkBusy(ApkBusyKind.VERIFY, entry.name, 0L, entry.sizeBytes)
+        operationJob = viewModelScope.launch {
+            try {
+                when (val outcome = signer.verify(uri, entry) { done -> updateProgress(done) }) {
+                    is VerifyOutcome.Checked -> signReport = SignReport(entry.name, outcome.report, justSigned = false)
+                    is VerifyOutcome.StorageError -> errorMessage = outcome.error
+                }
+            } finally {
+                busy = null
+            }
+        }
+    }
+
+    fun closeSignReport() {
+        signReport = null
+    }
+
+    fun consumeSignFailure() {
+        signFailure = null
     }
 
     // --- Ekspor ---

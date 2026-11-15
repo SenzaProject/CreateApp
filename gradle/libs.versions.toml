@@ -40,6 +40,8 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
+# apksig versinya mengikuti AGP (AGP bergantung padanya, jadi versi yang sama pasti tersedia di Google Maven).
+apksig = { group = "com.android.tools.build", name = "apksig", version.ref = "agp" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 

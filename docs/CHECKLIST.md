@@ -63,6 +63,9 @@ Gunakan checklist ini untuk melacak progres. Tandai hanya setelah bukti implemen
 - [ ] Riwayat build
 
 ## Tahap 8 — Signing
+> Kode, 40 unit test (`:core:signing`), dan konfigurasi CI ditulis; mesin kripto diuji dengan apksig, keytool, dan pemverifikasi JAR JDK
+> (lihat `docs/TAHAP-8.md`). Layar Compose dan Android Keystore **belum dikompilasi/diuji di perangkat**. Jangan dicentang sebelum CI hijau
+> dan daftar uji perangkat di `docs/TAHAP-8.md` lulus.
 - [ ] Buat/impor keystore
 - [ ] Signing APK/AAB
 - [ ] Verifikasi signature

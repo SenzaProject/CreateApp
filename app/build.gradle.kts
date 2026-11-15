@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":core:editor"))
     implementation(project(":core:terminal"))
     implementation(project(":core:builder"))
+    implementation(project(":core:signing"))
     implementation(project(":core:git"))
 
     // AndroidX

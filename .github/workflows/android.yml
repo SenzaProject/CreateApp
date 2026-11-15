@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: "Build tambahan setelah debug (APK/AAB release BELUM ditandatangani sampai Tahap 8)"
+        description: "Build tambahan setelah debug (hasil release baru ditandatangani bila secret keystore tersedia; lihat docs/TAHAP-8.md)"
         type: choice
         default: none
         options:
@@ -26,6 +26,9 @@ jobs:
     name: Test dan build APK debug
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      # True hanya bila secret keystore sudah dibuat di Settings > Secrets. Nilai secret tidak pernah dicetak.
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
 
     steps:
       - name: Checkout
@@ -89,6 +92,33 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
+      # Penandatanganan opsional: hanya jalan bila secret KEYSTORE_BASE64, KEYSTORE_PASSWORD, dan KEY_ALIAS ada.
+      # Keystore ditulis ke $RUNNER_TEMP (di luar workspace), dipakai, lalu dihapus. Tidak pernah di-upload.
+      - name: Tandatangani APK release (opsional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'assembleRelease' && env.HAS_KEYSTORE == 'true' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$KS"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          IN="$(ls app/build/outputs/apk/release/*-unsigned.apk | head -n 1)"
+          OUT="${IN%-unsigned.apk}-signed.apk"
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --out "$OUT" "$IN"
+          "$BT/apksigner" verify --verbose --print-certs "$OUT"
+
+      - name: Upload APK release (bertanda tangan)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'assembleRelease' && env.HAS_KEYSTORE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: CreateApp-release-apk-signed
+          path: app/build/outputs/apk/release/*-signed.apk
+          if-no-files-found: error
+
       - name: Build AAB release (belum ditandatangani)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'bundleRelease' }}
         run: ./gradlew :app:bundleRelease --stacktrace
@@ -101,6 +131,21 @@ jobs:
           path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
 
+      - name: Tandatangani AAB release (opsional)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.task == 'bundleRelease' && env.HAS_KEYSTORE == 'true' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$KS"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          AAB="$(ls app/build/outputs/bundle/release/*.aab | head -n 1)"
+          jarsigner -keystore "$KS" -storetype PKCS12 -storepass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$KEY_ALIAS"
+          jarsigner -verify "$AAB"
+
       - name: Upload laporan test (bila gagal)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -111,5 +156,5 @@ jobs:
             **/build/test-results/
           if-no-files-found: ignore
 
-# Release signing via GitHub Secrets adalah opsi terpisah dan dikerjakan pada Tahap 8.
-# Jangan pernah memasukkan keystore atau password ke repository.
+# Release signing via GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS) bersifat opsional dan terpisah dari
+# penandatanganan di ponsel. Jangan pernah memasukkan keystore atau password ke repository.

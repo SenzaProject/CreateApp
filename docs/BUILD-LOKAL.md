@@ -32,4 +32,4 @@ termux-reload-settings            # atau tutup Termux sepenuhnya lalu buka lagi
 | Build berhenti sendiri | Termux dimatikan sistem | matikan penghemat baterai; tutup aplikasi lain; pakai Debug |
 | `OutOfMemoryError` | RAM kurang | tutup aplikasi lain; naikkan `org.gradle.jvmargs` di `gradle.properties` proyek |
 | Gagal di `aapt2` | aapt2 bawaan tidak cocok ARM | lihat persiapan nomor 2 |
-| Release tidak bisa dipasang | belum ditandatangani | pasang APK Debug; penandatanganan di Tahap 8 |
+| Release tidak bisa dipasang | belum ditandatangani | pasang APK Debug; buka APK Manager → Tandatangani (Tahap 8) |

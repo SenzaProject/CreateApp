@@ -61,6 +61,8 @@ class BuildViewModel(
     private val settings: BuildSettingsStore,
     observeProjects: ObserveProjectsUseCase,
     private val termux: TermuxEnvironment,
+    /** Jumlah keystore tersimpan (Tahap 8); dipakai untuk peringatan build release tanpa penandatanganan. */
+    private val countKeystores: () -> Int = { 0 },
 ) : ViewModel() {
 
     val build: StateFlow<BuildState> = session.state
@@ -122,6 +124,16 @@ class BuildViewModel(
 
     fun refreshTermux() {
         termuxStatus = termux.status()
+    }
+
+    /** Null selama belum dibaca. Dibaca di thread latar belakang karena menyentuh berkas. */
+    var keystoreCount: Int? by mutableStateOf(null)
+        private set
+
+    fun refreshSigning() {
+        viewModelScope.launch {
+            keystoreCount = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { countKeystores() }
+        }
     }
 
     fun onFolderPicked(uri: String) {

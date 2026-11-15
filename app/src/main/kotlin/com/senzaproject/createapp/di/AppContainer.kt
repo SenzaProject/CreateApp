@@ -32,6 +32,9 @@ import com.senzaproject.createapp.data.DataModule
 import com.senzaproject.createapp.data.diagnostics.AndroidDeviceInfoSource
 import com.senzaproject.createapp.apk.ApkInfo
 import com.senzaproject.createapp.apk.ApkInfoReader
+import com.senzaproject.createapp.apk.ApkSignCoordinator
+import com.senzaproject.createapp.core.signing.FileKeystoreVault
+import com.senzaproject.createapp.signing.AndroidKeystorePasswordProtector
 import com.senzaproject.createapp.apk.ApkStager
 import com.senzaproject.createapp.data.diagnostics.DiagnosticsRepositoryImpl
 import com.senzaproject.createapp.domain.builder.ArtifactManager
@@ -215,6 +218,68 @@ class AppContainer(application: Application) {
     )
 
     val readApkInfo: suspend (File) -> ApkInfo? = { file -> ApkInfoReader.read(application, file) }
+
+    // --- Penandatanganan (Tahap 8) ---
+
+    /** Keystore di folder privat aplikasi; password tersimpan dibungkus Android Keystore. Tidak pernah di folder bersama. */
+    val keystoreVault: FileKeystoreVault = FileKeystoreVault(
+        dir = File(application.filesDir, "keystores"),
+        protector = AndroidKeystorePasswordProtector(),
+    )
+
+    val apkSignCoordinator: ApkSignCoordinator = ApkSignCoordinator(
+        context = application,
+        stager = apkStager,
+        vault = keystoreVault,
+        store = artifactStore,
+        ioDispatcher = dispatchers.io,
+    )
+
+    /** Membaca isi dokumen yang dipilih pengguna (keystore yang diimpor, maksimal batas keystore). */
+    val readUriBytes: suspend (android.net.Uri) -> ByteArray? = { uri ->
+        kotlinx.coroutines.withContext(dispatchers.io) {
+            try {
+                application.contentResolver.openInputStream(uri)?.use { input ->
+                    // Baca berbatas: berkas raksasa yang dipilih keliru tidak boleh memenuhi memori.
+                    val limit = com.senzaproject.createapp.core.signing.Keystores.MAX_KEYSTORE_BYTES
+                    val buffer = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(8 * 1024)
+                    var total = 0
+                    var tooLarge = false
+                    while (true) {
+                        val n = input.read(chunk)
+                        if (n < 0) break
+                        total += n
+                        if (total > limit) {
+                            tooLarge = true
+                            break
+                        }
+                        buffer.write(chunk, 0, n)
+                    }
+                    if (tooLarge) null else buffer.toByteArray()
+                }
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+
+    /** Menulis byte ke dokumen tujuan yang dipilih pengguna (cadangan keystore). */
+    val writeUriBytes: suspend (android.net.Uri, ByteArray) -> Boolean = { uri, bytes ->
+        kotlinx.coroutines.withContext(dispatchers.io) {
+            try {
+                val out = application.contentResolver.openOutputStream(uri, "w")
+                if (out == null) {
+                    false
+                } else {
+                    out.use { it.write(bytes) }
+                    true
+                }
+            } catch (e: Exception) {
+                false
+            }
+        }
+    }
 
     /** Helper shell yang dipasang ke Termux; dibaca dari aset hanya saat pertama dibutuhkan. */
     private val buildCommands: BuildCommandFactory by lazy {

@@ -98,6 +98,42 @@ class SafArtifactStore(
             }
         }
 
+    override suspend fun write(
+        treeUri: String,
+        projectId: String,
+        name: String,
+        source: java.io.File,
+    ): AppResult<StoredArtifact> = withContext(ioDispatcher) {
+        runCatchingApp {
+            val kind = ArtifactRules.kindOf(name)
+            if (!ArtifactRules.isSafeProjectId(projectId) || !HelperProtocol.isSafeFileName(name) || kind == null) {
+                throw OperationException(OperationFailure.INVALID_NAME, "Nama artefak tidak valid")
+            }
+            if (!source.isFile) throw OperationException(OperationFailure.NOT_FOUND, "Berkas sumber tidak ada")
+            val tree = openTree(treeUri)
+            val outDir = tree.findFile(WorkspaceLayout.OUTPUT_DIR) ?: tree.createDirectory(WorkspaceLayout.OUTPUT_DIR)
+            val projectDir = outDir?.findFile(projectId) ?: outDir?.createDirectory(projectId)
+            if (projectDir == null || !projectDir.isDirectory) throw IOException("Gagal membuat folder hasil")
+
+            projectDir.findFile(name)?.let { existing -> if (!existing.delete()) throw IOException("Gagal mengganti berkas lama") }
+            val created = projectDir.createFile(ArtifactRules.mimeType(kind), name)
+                ?: throw IOException("Gagal membuat berkas hasil")
+            var complete = false
+            try {
+                // Penyedia dokumen boleh mengubah nama (mis. menambah ekstensi): hasilnya harus persis yang diminta.
+                if (created.name != name) throw IOException("Nama berkas hasil berubah oleh penyedia dokumen")
+                val output = appContext.contentResolver.openOutputStream(created.uri, "w")
+                    ?: throw IOException("Tidak dapat menulis berkas hasil")
+                output.use { out -> source.inputStream().use { input -> copyStream(input, out) { } } }
+                if (created.length() != source.length()) throw IOException("Ukuran berkas hasil tidak cocok")
+                complete = true
+                StoredArtifact(projectId, name, kind, created.length(), created.lastModified())
+            } finally {
+                if (!complete) created.delete()
+            }
+        }
+    }
+
     override suspend fun copyTo(
         treeUri: String,
         artifact: StoredArtifact,

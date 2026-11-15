@@ -17,6 +17,8 @@ import com.senzaproject.createapp.R
 import com.senzaproject.createapp.ui.apk.ApkManagerScreen
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildScreen
+import com.senzaproject.createapp.ui.keystore.KeystoreManagerScreen
+import com.senzaproject.createapp.ui.keystore.KeystoreManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildViewModel
 import com.senzaproject.createapp.ui.components.PlaceholderScreen
 import com.senzaproject.createapp.ui.editor.EditorScreen
@@ -115,6 +117,15 @@ fun CreateAppNavHost(
                 viewModel = viewModel,
                 onOpenTerminal = { navController.navigateSecondary(Routes.TERMINAL) },
                 onOpenApkManager = { navController.navigateSecondary(Routes.APKS) },
+                onOpenKeystores = { navController.navigateSecondary(Routes.KEYSTORES) },
+            )
+        }
+
+        composable(Routes.KEYSTORES) {
+            val viewModel: KeystoreManagerViewModel = viewModel(factory = viewModelFactory)
+            KeystoreManagerScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
             )
         }
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildViewModel
+import com.senzaproject.createapp.ui.keystore.KeystoreManagerViewModel
 import com.senzaproject.createapp.ui.editor.EditorViewModel
 import com.senzaproject.createapp.ui.explorer.ExplorerViewModel
 import com.senzaproject.createapp.ui.home.HomeViewModel
@@ -57,6 +58,7 @@ class AppViewModelFactory(
             settings = container.buildSettings,
             observeProjects = container.observeProjects,
             termux = container.termuxEnvironment,
+            countKeystores = { container.keystoreVault.list().size },
         ) as T
 
         modelClass.isAssignableFrom(ApkManagerViewModel::class.java) -> ApkManagerViewModel(
@@ -65,6 +67,14 @@ class AppViewModelFactory(
             settings = container.buildSettings,
             observeProjects = container.observeProjects,
             readInfo = container.readApkInfo,
+            signer = container.apkSignCoordinator,
+            vault = container.keystoreVault,
+        ) as T
+
+        modelClass.isAssignableFrom(KeystoreManagerViewModel::class.java) -> KeystoreManagerViewModel(
+            vault = container.keystoreVault,
+            readBytes = container.readUriBytes,
+            writeBytes = container.writeUriBytes,
         ) as T
 
         else -> throw IllegalArgumentException("ViewModel tidak dikenal: ${modelClass.name}")

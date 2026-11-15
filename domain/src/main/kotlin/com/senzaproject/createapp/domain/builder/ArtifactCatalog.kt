@@ -40,6 +40,17 @@ interface ArtifactStore {
     suspend fun delete(treeUri: String, artifact: StoredArtifact): AppResult<Unit>
 
     /**
+     * Menulis berkas [source] sebagai `out/<id proyek>/<name>` (mengganti berkas bernama sama bila ada).
+     * Berhasil hanya bila ukuran hasil sama dengan [sizeBytes]; hasil yang tidak lengkap dihapus.
+     */
+    suspend fun write(
+        treeUri: String,
+        projectId: String,
+        name: String,
+        source: java.io.File,
+    ): AppResult<StoredArtifact>
+
+    /**
      * Menyalin isi file ke [output] (tidak ditutup oleh fungsi ini). Mengembalikan jumlah byte yang
      * disalin. [onProgress] dipanggil dengan total byte yang sudah tersalin.
      */

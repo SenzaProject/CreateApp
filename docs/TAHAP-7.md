@@ -74,4 +74,4 @@ tidak ada path yang disusun dari input mentah; FileProvider hanya membuka `cache
 - "Versi terpasang saat ini" tidak ditampilkan: Android 11+ menyembunyikan daftar aplikasi lain tanpa izin khusus; lebih baik tidak
   menampilkan data yang bisa salah.
 - Folder bersama harus di penyimpanan internal utama (kartu SD ditolak, seperti Tahap 6).
-- APK release belum ditandatangani sampai Tahap 8.
+- APK release belum ditandatangani oleh build; penandatanganan dikerjakan di Tahap 8 (`docs/TAHAP-8.md`).

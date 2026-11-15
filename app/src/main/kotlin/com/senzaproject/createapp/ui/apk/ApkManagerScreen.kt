@@ -11,6 +11,19 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
+import com.senzaproject.createapp.core.signing.SignedNames
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -96,6 +109,14 @@ fun ApkManagerScreen(
         if (error != null) {
             Toast.makeText(context, context.getString(error.messageRes()), Toast.LENGTH_LONG).show()
             viewModel.consumeError()
+        }
+    }
+
+    val signFailure = viewModel.signFailure
+    LaunchedEffect(signFailure) {
+        if (signFailure != null) {
+            Toast.makeText(context, context.getString(signFailure.textRes()), Toast.LENGTH_LONG).show()
+            viewModel.consumeSignFailure()
         }
     }
 
@@ -208,6 +229,8 @@ fun ApkManagerScreen(
                                 onShare = { viewModel.share(entry) },
                                 onExport = { viewModel.requestExport(entry) },
                                 onDetails = { viewModel.showDetails(entry) },
+                                onSign = { viewModel.requestSign(entry) },
+                                onVerify = { viewModel.verifySignature(entry) },
                                 onOpenFolder = {
                                     val id = viewModel.outputDocumentId(entry)
                                     val path = viewModel.outputPath(entry)
@@ -244,6 +267,16 @@ fun ApkManagerScreen(
             onConfirm = viewModel::confirmDelete,
             onDismiss = viewModel::cancelDelete,
         )
+    }
+
+    val signTarget = viewModel.signTarget
+    if (signTarget != null) {
+        SignDialog(target = signTarget, onConfirm = viewModel::confirmSign, onDismiss = viewModel::cancelSign)
+    }
+
+    val signReport = viewModel.signReport
+    if (signReport != null) {
+        SignReportDialog(report = signReport, onClose = viewModel::closeSignReport)
     }
 
     val details = viewModel.details
@@ -292,6 +325,8 @@ private fun ArtifactCard(
     onShare: () -> Unit,
     onExport: () -> Unit,
     onDetails: () -> Unit,
+    onSign: () -> Unit,
+    onVerify: () -> Unit,
     onOpenFolder: () -> Unit,
     onCopyPath: () -> Unit,
     onDelete: () -> Unit,
@@ -336,6 +371,9 @@ private fun ArtifactCard(
                 color = if (checking) scheme.onSurfaceVariant else scheme.error,
             )
             if (checking) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            if (block == InstallBlock.UNSIGNED) {
+                OutlinedButton(onClick = onSign, enabled = enabled) { Text(stringResource(R.string.sign_action_sign_now)) }
+            }
         }
 
         var menuOpen by remember { mutableStateOf(false) }
@@ -357,6 +395,22 @@ private fun ArtifactCard(
                         onClick = {
                             menuOpen = false
                             onExport()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.sign_action_sign)) },
+                        enabled = enabled && entry.canShare,
+                        onClick = {
+                            menuOpen = false
+                            onSign()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.sign_action_verify)) },
+                        enabled = enabled && entry.canShare,
+                        onClick = {
+                            menuOpen = false
+                            onVerify()
                         },
                     )
                     DropdownMenuItem(
@@ -469,6 +523,121 @@ private fun DetailsDialog(details: ApkDetails, outputPath: String?, onClose: () 
         confirmButton = {
             TextButton(onClick = onClose) { Text(stringResource(R.string.bld_close)) }
         },
+    )
+}
+
+@Composable
+private fun SignDialog(target: SignTarget, onConfirm: (String, CharArray?) -> Unit, onDismiss: () -> Unit) {
+    val initial = target.keystores.firstOrNull { it.isDefault }?.id ?: target.keystores.first().id
+    var selected by remember { mutableStateOf(initial) }
+    var password by remember { mutableStateOf("") }
+    val needsPassword = selected !in target.usableSavedPasswords
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.sign_dialog_title, target.entry.name)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.sign_dialog_output, SignedNames.outputName(target.entry.name) ?: "-"),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                target.keystores.forEach { record ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(selected = record.id == selected, role = Role.RadioButton, onClick = { selected = record.id })
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = record.id == selected, onClick = null)
+                        Column(modifier = Modifier.padding(start = 8.dp)) {
+                            Text(record.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                            Text(record.alias, style = MaterialTheme.typography.bodySmall)
+                            Text(record.certificate.sha256.take(23) + "…", style = CodeTextStyle)
+                        }
+                    }
+                }
+                if (target.passwordFailure) {
+                    Text(
+                        text = stringResource(R.string.sign_err_password),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (needsPassword) {
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = { password = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.sign_password_label)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(selected, if (needsPassword) password.toCharArray() else null) },
+                enabled = !needsPassword || password.isNotEmpty(),
+            ) { Text(stringResource(R.string.sign_action_sign)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun SignReportDialog(report: SignReport, onClose: () -> Unit) {
+    val result = report.report
+    val yes = stringResource(R.string.sign_yes)
+    val no = stringResource(R.string.sign_no)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = {
+            Text(stringResource(if (report.justSigned) R.string.sign_report_title_signed else R.string.sign_report_title_verify))
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(report.fileName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    text = stringResource(if (result.verified) R.string.sign_report_valid else R.string.sign_report_invalid),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (result.verified) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.sign_report_schemes,
+                        if (result.v1) yes else no,
+                        if (result.v2) yes else no,
+                        if (result.v3) yes else no,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (result.signerSha256.isNotEmpty()) {
+                    Text(stringResource(R.string.sign_report_signer), style = MaterialTheme.typography.bodySmall)
+                    result.signerSha256.forEach { Text(it, style = CodeTextStyle) }
+                } else {
+                    Text(stringResource(R.string.sign_report_no_signer), style = MaterialTheme.typography.bodySmall)
+                }
+                result.errors.take(5).forEach {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                }
+                if (report.justSigned) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.sign_report_backup_note), style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.bld_close)) } },
     )
 }
 

@@ -98,6 +98,7 @@ fun BuildScreen(
     viewModel: BuildViewModel,
     onOpenTerminal: () -> Unit,
     onOpenApkManager: () -> Unit,
+    onOpenKeystores: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val build by viewModel.build.collectAsStateWithLifecycle()
@@ -105,7 +106,10 @@ fun BuildScreen(
     val context = LocalContext.current
 
     // Pengguna bisa memasang Termux atau mengubah izin di luar aplikasi, jadi periksa ulang setiap kembali.
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshTermux() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.refreshTermux()
+        viewModel.refreshSigning()
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         viewModel.refreshTermux()
@@ -171,6 +175,9 @@ fun BuildScreen(
                         enabled = !build.isActive,
                         onSelect = viewModel::selectType,
                     )
+                }
+                if (viewModel.selectedType != BuildType.DEBUG) {
+                    item { SigningHintCard(keystoreCount = viewModel.keystoreCount, onOpen = onOpenKeystores) }
                 }
                 item {
                     EnvironmentCard(
@@ -722,6 +729,23 @@ private fun HistoryCard(
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.bld_history_clear))
             }
+        }
+    }
+}
+
+@Composable
+private fun SigningHintCard(keystoreCount: Int?, onOpen: () -> Unit) {
+    // Belum dibaca: jangan menampilkan klaim apa pun.
+    if (keystoreCount == null) return
+    val missing = keystoreCount == 0
+    SectionCard(title = stringResource(R.string.sign_hint_title)) {
+        Text(
+            text = stringResource(if (missing) R.string.sign_hint_none else R.string.sign_hint_ready),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (missing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        )
+        OutlinedButton(onClick = onOpen) {
+            Text(stringResource(if (missing) R.string.sign_hint_create else R.string.sign_hint_manage))
         }
     }
 }

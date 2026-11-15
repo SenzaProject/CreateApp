@@ -8,9 +8,10 @@
   Android IDE &amp; APK Builder — dikembangkan oleh <b>SenzaProject</b>
 </p>
 
-> **Status: Tahap 7 (APK Manager + log langsung build lokal) — kode, unit test, dan skrip Termux ditulis; logika domain dan skrip sudah diuji
-> dengan kompiler dan proses nyata di JVM/shell, tetapi layar Compose belum dikompilasi dan belum diuji di perangkat. Menunggu CI dan uji perangkat.**
-> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), dan panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md).
+> **Status: Tahap 8 (Signing: keystore, tanda tangan APK/AAB, verifikasi) di atas Tahap 7 (APK Manager) — kode, unit test, dan konfigurasi CI
+> ditulis; mesin kripto dan skrip sudah diuji dengan alat nyata di JVM/shell, tetapi layar Compose belum dikompilasi dan belum diuji di perangkat.
+> Menunggu CI dan uji perangkat.**
+> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), [`docs/TAHAP-8.md`](docs/TAHAP-8.md), panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md) dan [`docs/BACKUP-KEYSTORE.md`](docs/BACKUP-KEYSTORE.md).
 > Proyek ini sedang dibangun bertahap. Hanya fitur yang tercantum sebagai **Tersedia** di bawah
 > yang sudah ada; sisanya direncanakan dan tidak boleh dianggap berfungsi.
 
@@ -34,7 +35,8 @@ Pendekatan build bersifat **hibrid**: lokal melalui Termux dan cloud melalui Git
 | Terminal (shell lokal + Termux via RUN_COMMAND), riwayat, `cd`, hentikan perintah | Ditulis, **belum dikompilasi/diuji di perangkat** | 5 |
 | Build Gradle lokal via Termux (debug/release/AAB), batal, log, error, riwayat; build cloud via workflow manual | Ditulis, **belum dikompilasi/diuji di perangkat** (helper Termux sudah diuji dengan proses nyata) | 6 |
 | APK Manager: daftar APK/AAB nyata, pasang, bagikan, ekspor, detail, hapus (konfirmasi), buka lokasi, riwayat; log langsung build lokal | Ditulis, **belum dikompilasi/diuji di perangkat** (logika domain dan helper sudah diuji) | 7 |
-| Signing, GitHub, Cloud Build | Belum | 8–10 |
+| Signing: buat/impor/cadangkan keystore, tandatangani dan verifikasi APK/AAB di ponsel, password terenkripsi Android Keystore | Ditulis, **mesin kripto teruji di JVM; layar belum dikompilasi/diuji di perangkat** | 8 |
+| GitHub, Cloud Build | Belum | 9–10 |
 | Error Analyzer, Preview, Settings lengkap | Belum | 11–13 |
 
 Detail lengkap: [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/CHECKLIST.md`](docs/CHECKLIST.md), laporan tahap: [`docs/TAHAP-1.md`](docs/TAHAP-1.md), [`docs/TAHAP-2.md`](docs/TAHAP-2.md), [`docs/TAHAP-3.md`](docs/TAHAP-3.md), [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md).
@@ -60,7 +62,7 @@ Belum ada screenshot aplikasi. Mockup desain UI tersedia di [`docs/design/`](doc
 ### Opsi A — GitHub Actions (disarankan, tanpa SDK di HP)
 
 Push ke GitHub; workflow `.github/workflows/android.yml` menguji helper Termux, menjalankan unit test, dan membuat APK debug.
-Untuk APK/AAB release (belum ditandatangani): tab Actions → **Android CI** → **Run workflow** → pilih `assembleRelease` atau `bundleRelease`.
+Untuk APK/AAB release (bertanda tangan bila secret keystore dibuat, lihat `docs/TAHAP-8.md`; selain itu belum ditandatangani): tab Actions → **Android CI** → **Run workflow** → pilih `assembleRelease` atau `bundleRelease`.
 Panduan push dari Termux: [`docs/TERMUX-PUSH.md`](docs/TERMUX-PUSH.md).
 
 ### Opsi B — Lokal (Termux atau PC)
@@ -99,7 +101,7 @@ core/git        (direncanakan, Tahap 9)
 Workflow `android.yml` berjalan pada `push`, `pull_request`, dan manual. Langkah: JDK 17 → Android SDK →
 Gradle → siapkan wrapper → uji helper Termux → `./gradlew test` → `./gradlew :app:assembleDebug` → upload APK.
 Secara manual bisa menambah `assembleRelease` atau `bundleRelease`.
-Keystore dan rahasia **tidak** disimpan di repository; signing release lewat GitHub Secrets dikerjakan di Tahap 8.
+Keystore dan rahasia **tidak** disimpan di repository; keystore aplikasi ada di folder privat dan wajib dicadangkan manual (`docs/BACKUP-KEYSTORE.md`); signing lewat GitHub Secrets bersifat opsional.
 
 ## Keterbatasan yang diketahui
 

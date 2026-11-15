@@ -36,6 +36,9 @@ class ArtifactManagerTest {
             return AppResult.Success(Unit)
         }
 
+        override suspend fun write(treeUri: String, projectId: String, name: String, source: java.io.File): AppResult<StoredArtifact> =
+            AppResult.Failure(AppError.Storage("tidak dipakai"))
+
         override suspend fun copyTo(
             treeUri: String,
             artifact: StoredArtifact,
