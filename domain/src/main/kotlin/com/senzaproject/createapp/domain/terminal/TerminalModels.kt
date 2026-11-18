@@ -28,6 +28,9 @@ enum class TerminalFailure {
     TERMUX_NOT_INSTALLED,
     TERMUX_PERMISSION_DENIED,
     TERMUX_START_REJECTED,
+
+    /** Android memblokir pengiriman ke Termux karena Termux sedang tidak aktif (batasan layanan latar belakang). */
+    TERMUX_BACKGROUND_BLOCKED,
     TERMUX_EXTERNAL_APPS_DISABLED,
     TERMUX_ERROR,
     TERMUX_NO_RESULT,

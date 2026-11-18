@@ -1,10 +1,8 @@
 package com.senzaproject.createapp.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,10 +15,11 @@ import com.senzaproject.createapp.R
 import com.senzaproject.createapp.ui.apk.ApkManagerScreen
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildScreen
+import com.senzaproject.createapp.ui.github.GitHubScreen
+import com.senzaproject.createapp.ui.github.GitHubViewModel
 import com.senzaproject.createapp.ui.keystore.KeystoreManagerScreen
 import com.senzaproject.createapp.ui.keystore.KeystoreManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildViewModel
-import com.senzaproject.createapp.ui.components.PlaceholderScreen
 import com.senzaproject.createapp.ui.editor.EditorScreen
 import com.senzaproject.createapp.ui.editor.EditorViewModel
 import com.senzaproject.createapp.ui.explorer.ExplorerScreen
@@ -138,12 +137,8 @@ fun CreateAppNavHost(
         }
 
         composable(Routes.GITHUB) {
-            PlaceholderScreen(
-                title = stringResource(R.string.nav_github),
-                description = stringResource(R.string.placeholder_github_desc),
-                plannedStage = 9,
-                icon = Icons.Filled.Cloud,
-            )
+            val viewModel: GitHubViewModel = viewModel(factory = viewModelFactory)
+            GitHubScreen(viewModel = viewModel)
         }
 
         composable(Routes.SETTINGS) {

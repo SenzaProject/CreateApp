@@ -146,15 +146,17 @@ class TermuxCommandRunner(
             .putExtra(TermuxPaths.EXTRA_COMMAND_LABEL, "Create App")
             .putExtra(TermuxPaths.EXTRA_PENDING_INTENT, pendingIntent)
         return try {
-            if (context.startService(intent) == null) {
+            // startForegroundService, bukan startService: RunCommandService milik Termux berjalan sebagai layanan
+            // foreground, dan Android 8+ menolak startService bila Termux sedang tidak aktif
+            // ("Not allowed to start service ... app is in background"). minSdk 26, jadi selalu tersedia.
+            if (context.startForegroundService(intent) == null) {
                 CommandEvent.Failed(TerminalFailure.TERMUX_START_REJECTED, "RunCommandService tidak ditemukan")
             } else {
                 null
             }
-        } catch (e: SecurityException) {
-            CommandEvent.Failed(TerminalFailure.TERMUX_PERMISSION_DENIED, e.message)
         } catch (e: Exception) {
-            CommandEvent.Failed(TerminalFailure.TERMUX_START_REJECTED, e.message)
+            val classified = TermuxStartClassifier.classify(e)
+            CommandEvent.Failed(classified.failure, classified.detail)
         }
     }
 

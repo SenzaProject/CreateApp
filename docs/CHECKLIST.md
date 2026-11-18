@@ -72,6 +72,8 @@ Gunakan checklist ini untuk melacak progres. Tandai hanya setelah bukti implemen
 - [ ] Proteksi secret dan backup
 
 ## Tahap 9 — GitHub
+> Kode, 75 unit test `:core:git` (JGit asli, repo Git sungguhan, clone GitHub publik), dan dokumentasi ditulis; push/pull dengan token ke GitHub **belum teruji** dan
+> layar Compose **belum dikompilasi/diuji di perangkat** (lihat `docs/TAHAP-9.md`). Jangan dicentang sebelum CI hijau dan daftar uji perangkat lulus.
 - [ ] Autentikasi aman
 - [ ] Repository
 - [ ] Clone/commit/push/pull

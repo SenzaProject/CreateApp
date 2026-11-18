@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        Izin sengaja minimal: tidak ada INTERNET dan tidak ada akses penyimpanan luas.
+        Izin sengaja minimal: tidak ada akses penyimpanan luas. INTERNET baru ditambahkan di Tahap 9 dan hanya dipakai
+        untuk github.com / api.github.com (clone, push, pull, daftar repository); lihat docs/TAHAP-9.md.
         - RUN_COMMAND (Tahap 5): menjalankan perintah di Termux; izin kustom milik Termux yang
           harus diberikan pengguna (docs/TAHAP-5.md).
         - REQUEST_INSTALL_PACKAGES (Tahap 7): hanya agar APK Manager bisa membuka pemasang paket
@@ -10,6 +11,7 @@
     -->
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Android 11+: tanpa ini Create App tidak bisa mendeteksi maupun menghubungi Termux. -->
     <queries>

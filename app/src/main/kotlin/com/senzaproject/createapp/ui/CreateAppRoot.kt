@@ -12,6 +12,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModelProvider
@@ -76,7 +78,16 @@ private fun CreateAppBottomBar(
                 selected = selected,
                 onClick = { onNavigate(destination) },
                 icon = { Icon(imageVector = destination.icon, contentDescription = null) },
-                label = { Text(text = stringResource(destination.labelRes)) },
+                label = {
+                    // Satu baris saja: "Pengaturan" tidak boleh terpotong menjadi "Pengatura / n" di layar sempit.
+                    Text(
+                        text = stringResource(destination.labelRes),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                        fontSize = 11.sp,
+                    )
+                },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = scheme.primary,
                     selectedTextColor = scheme.primary,

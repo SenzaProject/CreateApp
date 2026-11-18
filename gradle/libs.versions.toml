@@ -18,6 +18,8 @@ composeBom = "2025.06.01"
 
 # Lainnya
 coroutines = "1.10.2"
+jgit = "6.6.1.202309021850-r"
+slf4j = "2.0.13"
 junit = "4.13.2"
 
 [libraries]
@@ -41,6 +43,8 @@ kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-cor
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 # apksig versinya mengikuti AGP (AGP bergantung padanya, jadi versi yang sama pasti tersedia di Google Maven).
+jgit = { group = "org.eclipse.jgit", name = "org.eclipse.jgit", version.ref = "jgit" }
+slf4j-api = { group = "org.slf4j", name = "slf4j-api", version.ref = "slf4j" }
 apksig = { group = "com.android.tools.build", name = "apksig", version.ref = "agp" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }

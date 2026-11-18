@@ -8,10 +8,9 @@
   Android IDE &amp; APK Builder — dikembangkan oleh <b>SenzaProject</b>
 </p>
 
-> **Status: Tahap 8 (Signing: keystore, tanda tangan APK/AAB, verifikasi) di atas Tahap 7 (APK Manager) — kode, unit test, dan konfigurasi CI
-> ditulis; mesin kripto dan skrip sudah diuji dengan alat nyata di JVM/shell, tetapi layar Compose belum dikompilasi dan belum diuji di perangkat.
-> Menunggu CI dan uji perangkat.**
-> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), [`docs/TAHAP-8.md`](docs/TAHAP-8.md), panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md) dan [`docs/BACKUP-KEYSTORE.md`](docs/BACKUP-KEYSTORE.md).
+> **Status: Tahap 9 (GitHub: akun, clone, commit, pull, push, cabang, merge, konflik) di atas Tahap 7–8 — kode, unit test, dan dokumentasi ditulis; logika Git diuji
+> dengan JGit asli dan repository sungguhan, tetapi layar Compose belum dikompilasi dan belum diuji di perangkat. Menunggu CI dan uji perangkat.**
+> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), [`docs/TAHAP-8.md`](docs/TAHAP-8.md), [`docs/TAHAP-9.md`](docs/TAHAP-9.md), panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md) dan [`docs/BACKUP-KEYSTORE.md`](docs/BACKUP-KEYSTORE.md).
 > Proyek ini sedang dibangun bertahap. Hanya fitur yang tercantum sebagai **Tersedia** di bawah
 > yang sudah ada; sisanya direncanakan dan tidak boleh dianggap berfungsi.
 
@@ -36,7 +35,8 @@ Pendekatan build bersifat **hibrid**: lokal melalui Termux dan cloud melalui Git
 | Build Gradle lokal via Termux (debug/release/AAB), batal, log, error, riwayat; build cloud via workflow manual | Ditulis, **belum dikompilasi/diuji di perangkat** (helper Termux sudah diuji dengan proses nyata) | 6 |
 | APK Manager: daftar APK/AAB nyata, pasang, bagikan, ekspor, detail, hapus (konfirmasi), buka lokasi, riwayat; log langsung build lokal | Ditulis, **belum dikompilasi/diuji di perangkat** (logika domain dan helper sudah diuji) | 7 |
 | Signing: buat/impor/cadangkan keystore, tandatangani dan verifikasi APK/AAB di ponsel, password terenkripsi Android Keystore | Ditulis, **mesin kripto teruji di JVM; layar belum dikompilasi/diuji di perangkat** | 8 |
-| GitHub, Cloud Build | Belum | 9–10 |
+| GitHub: token terenkripsi, daftar repo, clone, commit (pemeriksa rahasia), pull/push (tanpa force), cabang, merge, konflik | Ditulis, **logika teruji dengan JGit asli; layar belum dikompilasi/diuji di perangkat** | 9 |
+| Cloud Build dari aplikasi | Belum | 10 |
 | Error Analyzer, Preview, Settings lengkap | Belum | 11–13 |
 
 Detail lengkap: [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/CHECKLIST.md`](docs/CHECKLIST.md), laporan tahap: [`docs/TAHAP-1.md`](docs/TAHAP-1.md), [`docs/TAHAP-2.md`](docs/TAHAP-2.md), [`docs/TAHAP-3.md`](docs/TAHAP-3.md), [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md).
@@ -93,7 +93,7 @@ core/project    Penyimpanan proyek berbasis folder, operasi file, impor/ekspor S
 core/editor     (metrik teks editor awal; fitur penuh Tahap 4)
 core/terminal   Shell lokal Android dan integrasi Termux (RUN_COMMAND) (Tahap 5)
 core/builder    Riwayat build dan pengaturan folder bersama (Tahap 6); logika build ada di domain/builder
-core/git        (direncanakan, Tahap 9)
+core/git        (Git/GitHub lewat JGit, Tahap 9)
 ```
 
 ## GitHub Actions

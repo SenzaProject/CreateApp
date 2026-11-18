@@ -109,3 +109,8 @@ tidak jalan; biasanya diatasi dengan `aapt2` untuk Termux dan `android.aapt2From
 - Pemicu cloud dari dalam aplikasi, status workflow, dan unduh artefak: Tahap 10.
 - Tahap 4 (Code Editor) **belum dikerjakan**; Tahap 3 dan 5 belum pernah dikompilasi/diuji. Tahap 6 bergantung pada keduanya hanya
   lewat Terminal/Termux dan penyimpanan proyek.
+
+## Pembaruan dari uji perangkat (Tahap 9)
+
+Uji di HP menemukan galat `Not allowed to start service ... RunCommandService: app is in background uid null`: perintah dikirim dengan `startService`,
+yang ditolak Android 8+ bila Termux sedang tidak berjalan. Diperbaiki dengan `startForegroundService` dan pesan galat yang ramah; lihat `docs/TAHAP-9.md`.

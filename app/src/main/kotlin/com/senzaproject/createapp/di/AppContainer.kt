@@ -33,6 +33,10 @@ import com.senzaproject.createapp.data.diagnostics.AndroidDeviceInfoSource
 import com.senzaproject.createapp.apk.ApkInfo
 import com.senzaproject.createapp.apk.ApkInfoReader
 import com.senzaproject.createapp.apk.ApkSignCoordinator
+import com.senzaproject.createapp.core.git.GitHubApi
+import com.senzaproject.createapp.core.git.GitOps
+import com.senzaproject.createapp.core.git.GitTokenVault
+import com.senzaproject.createapp.core.project.ClonedProjectRegistrar
 import com.senzaproject.createapp.core.signing.FileKeystoreVault
 import com.senzaproject.createapp.signing.AndroidKeystorePasswordProtector
 import com.senzaproject.createapp.apk.ApkStager
@@ -218,6 +222,23 @@ class AppContainer(application: Application) {
     )
 
     val readApkInfo: suspend (File) -> ApkInfo? = { file -> ApkInfoReader.read(application, file) }
+
+    // --- GitHub (Tahap 9) ---
+
+    /** Token GitHub terenkripsi (Android Keystore) dan identitas commit; di folder privat aplikasi. */
+    val gitTokenVault: GitTokenVault = GitTokenVault(
+        dir = File(application.filesDir, "github"),
+        protector = AndroidKeystorePasswordProtector(),
+    )
+
+    val gitHubApi: GitHubApi = GitHubApi()
+
+    val gitOps: GitOps = GitOps()
+
+    val clonedProjectRegistrar: ClonedProjectRegistrar = ClonedProjectRegistrar(
+        storage = projectStorage,
+        dispatcher = dispatchers.io,
+    )
 
     // --- Penandatanganan (Tahap 8) ---
 

@@ -52,6 +52,7 @@ internal fun TerminalFailure.toText(context: Context, detail: String?): String {
             TerminalFailure.TERMUX_NOT_INSTALLED -> R.string.terminal_failure_termux_not_installed
             TerminalFailure.TERMUX_PERMISSION_DENIED -> R.string.terminal_failure_termux_permission
             TerminalFailure.TERMUX_START_REJECTED -> R.string.terminal_failure_termux_rejected
+            TerminalFailure.TERMUX_BACKGROUND_BLOCKED -> R.string.terminal_failure_termux_background
             TerminalFailure.TERMUX_EXTERNAL_APPS_DISABLED -> R.string.terminal_failure_termux_external
             TerminalFailure.TERMUX_ERROR -> R.string.terminal_failure_termux_error
             TerminalFailure.TERMUX_NO_RESULT -> R.string.terminal_failure_termux_no_result

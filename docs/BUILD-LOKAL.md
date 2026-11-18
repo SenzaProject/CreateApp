@@ -28,6 +28,7 @@ termux-reload-settings            # atau tutup Termux sepenuhnya lalu buka lagi
 
 | Gejala | Penyebab umum | Tindakan |
 |---|---|---|
+| "Android memblokir pengiriman perintah ke Termux" | Termux sedang tidak aktif | buka Termux sekali, biarkan beberapa detik, lalu coba lagi; matikan penghemat baterai |
 | "Termux tidak merespons" | izin/`allow-external-apps` belum aktif | ulangi persiapan nomor 3 |
 | Build berhenti sendiri | Termux dimatikan sistem | matikan penghemat baterai; tutup aplikasi lain; pakai Debug |
 | `OutOfMemoryError` | RAM kurang | tutup aplikasi lain; naikkan `org.gradle.jvmargs` di `gradle.properties` proyek |

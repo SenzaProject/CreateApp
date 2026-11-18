@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildViewModel
+import com.senzaproject.createapp.ui.github.GitHubViewModel
 import com.senzaproject.createapp.ui.keystore.KeystoreManagerViewModel
 import com.senzaproject.createapp.ui.editor.EditorViewModel
 import com.senzaproject.createapp.ui.explorer.ExplorerViewModel
@@ -75,6 +76,15 @@ class AppViewModelFactory(
             vault = container.keystoreVault,
             readBytes = container.readUriBytes,
             writeBytes = container.writeUriBytes,
+        ) as T
+
+        modelClass.isAssignableFrom(GitHubViewModel::class.java) -> GitHubViewModel(
+            tokens = container.gitTokenVault,
+            api = container.gitHubApi,
+            ops = container.gitOps,
+            registrar = container.clonedProjectRegistrar,
+            observeProjects = container.observeProjects,
+            projectDir = { id -> java.io.File(container.projectDirectoryPath(id)) },
         ) as T
 
         else -> throw IllegalArgumentException("ViewModel tidak dikenal: ${modelClass.name}")
