@@ -81,6 +81,8 @@ Gunakan checklist ini untuk melacak progres. Tandai hanya setelah bukti implemen
 - [ ] Konflik dan keamanan token
 
 ## Tahap 10 — Cloud Build
+> Kode, 22 unit test cloud (server GitHub palsu, siklus run nyata), dan dokumentasi ditulis; **belum pernah dijalankan terhadap GitHub sungguhan**, layar Compose **belum dikompilasi**
+> dan belum diuji di perangkat (lihat `docs/TAHAP-10.md`). Jangan dicentang sebelum CI hijau dan daftar uji perangkat lulus.
 - [ ] Workflow
 - [ ] Trigger workflow
 - [ ] Status dan log

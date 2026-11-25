@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildViewModel
+import com.senzaproject.createapp.ui.github.CloudBuildViewModel
 import com.senzaproject.createapp.ui.github.GitHubViewModel
 import com.senzaproject.createapp.ui.keystore.KeystoreManagerViewModel
 import com.senzaproject.createapp.ui.editor.EditorViewModel
@@ -85,6 +86,16 @@ class AppViewModelFactory(
             registrar = container.clonedProjectRegistrar,
             observeProjects = container.observeProjects,
             projectDir = { id -> java.io.File(container.projectDirectoryPath(id)) },
+        ) as T
+
+        modelClass.isAssignableFrom(CloudBuildViewModel::class.java) -> CloudBuildViewModel(
+            tokens = container.gitTokenVault,
+            runner = container.cloudBuildRunner,
+            ops = container.gitOps,
+            store = container.artifactStore,
+            settings = container.buildSettings,
+            projectDir = { id -> java.io.File(container.projectDirectoryPath(id)) },
+            workRoot = container.cloudWorkRoot,
         ) as T
 
         else -> throw IllegalArgumentException("ViewModel tidak dikenal: ${modelClass.name}")

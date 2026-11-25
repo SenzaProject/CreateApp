@@ -33,6 +33,8 @@ import com.senzaproject.createapp.data.diagnostics.AndroidDeviceInfoSource
 import com.senzaproject.createapp.apk.ApkInfo
 import com.senzaproject.createapp.apk.ApkInfoReader
 import com.senzaproject.createapp.apk.ApkSignCoordinator
+import com.senzaproject.createapp.core.git.CloudBuildRunner
+import com.senzaproject.createapp.core.git.GitHubActionsApi
 import com.senzaproject.createapp.core.git.GitHubApi
 import com.senzaproject.createapp.core.git.GitOps
 import com.senzaproject.createapp.core.git.GitTokenVault
@@ -234,6 +236,12 @@ class AppContainer(application: Application) {
     val gitHubApi: GitHubApi = GitHubApi()
 
     val gitOps: GitOps = GitOps()
+
+    /** Build di GitHub Actions: memicu workflow, memantau, mengunduh hasil (token hanya ke api.github.com). */
+    val cloudBuildRunner: CloudBuildRunner = CloudBuildRunner(GitHubActionsApi())
+
+    /** Folder kerja sementara (zip artefak/log) di cache aplikasi. */
+    val cloudWorkRoot: File = File(application.cacheDir, "cloud-build")
 
     val clonedProjectRegistrar: ClonedProjectRegistrar = ClonedProjectRegistrar(
         storage = projectStorage,

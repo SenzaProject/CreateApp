@@ -8,9 +8,9 @@
   Android IDE &amp; APK Builder — dikembangkan oleh <b>SenzaProject</b>
 </p>
 
-> **Status: Tahap 9 (GitHub: akun, clone, commit, pull, push, cabang, merge, konflik) di atas Tahap 7–8 — kode, unit test, dan dokumentasi ditulis; logika Git diuji
-> dengan JGit asli dan repository sungguhan, tetapi layar Compose belum dikompilasi dan belum diuji di perangkat. Menunggu CI dan uji perangkat.**
-> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), [`docs/TAHAP-8.md`](docs/TAHAP-8.md), [`docs/TAHAP-9.md`](docs/TAHAP-9.md), panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md) dan [`docs/BACKUP-KEYSTORE.md`](docs/BACKUP-KEYSTORE.md).
+> **Status: Tahap 10 (Build Cloud via GitHub Actions) di atas Tahap 7–9 — kode, unit test, dan dokumentasi ditulis; logika diuji terhadap server GitHub palsu dan repository Git
+> sungguhan, tetapi belum pernah dijalankan terhadap GitHub sungguhan, layar Compose belum dikompilasi, dan belum diuji di perangkat. Menunggu CI dan uji perangkat.**
+> Catatan: Code Editor lengkap (Tahap 4) **belum ada** di kode ini; lihat [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md), [`docs/TAHAP-8.md`](docs/TAHAP-8.md), [`docs/TAHAP-9.md`](docs/TAHAP-9.md), [`docs/TAHAP-10.md`](docs/TAHAP-10.md), panduan [`docs/BUILD-LOKAL.md`](docs/BUILD-LOKAL.md) dan [`docs/BACKUP-KEYSTORE.md`](docs/BACKUP-KEYSTORE.md).
 > Proyek ini sedang dibangun bertahap. Hanya fitur yang tercantum sebagai **Tersedia** di bawah
 > yang sudah ada; sisanya direncanakan dan tidak boleh dianggap berfungsi.
 
@@ -36,7 +36,7 @@ Pendekatan build bersifat **hibrid**: lokal melalui Termux dan cloud melalui Git
 | APK Manager: daftar APK/AAB nyata, pasang, bagikan, ekspor, detail, hapus (konfirmasi), buka lokasi, riwayat; log langsung build lokal | Ditulis, **belum dikompilasi/diuji di perangkat** (logika domain dan helper sudah diuji) | 7 |
 | Signing: buat/impor/cadangkan keystore, tandatangani dan verifikasi APK/AAB di ponsel, password terenkripsi Android Keystore | Ditulis, **mesin kripto teruji di JVM; layar belum dikompilasi/diuji di perangkat** | 8 |
 | GitHub: token terenkripsi, daftar repo, clone, commit (pemeriksa rahasia), pull/push (tanpa force), cabang, merge, konflik | Ditulis, **logika teruji dengan JGit asli; layar belum dikompilasi/diuji di perangkat** | 9 |
-| Cloud Build dari aplikasi | Belum | 10 |
+| Build Cloud: pasang workflow, picu GitHub Actions, pantau status nyata, unduh APK/AAB ke APK Manager | Ditulis, **logika teruji dengan server GitHub palsu; belum dijalankan ke GitHub sungguhan/perangkat** | 10 |
 | Error Analyzer, Preview, Settings lengkap | Belum | 11–13 |
 
 Detail lengkap: [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/CHECKLIST.md`](docs/CHECKLIST.md), laporan tahap: [`docs/TAHAP-1.md`](docs/TAHAP-1.md), [`docs/TAHAP-2.md`](docs/TAHAP-2.md), [`docs/TAHAP-3.md`](docs/TAHAP-3.md), [`docs/TAHAP-5.md`](docs/TAHAP-5.md), [`docs/TAHAP-6.md`](docs/TAHAP-6.md), [`docs/TAHAP-7.md`](docs/TAHAP-7.md).

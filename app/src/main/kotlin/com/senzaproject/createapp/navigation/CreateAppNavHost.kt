@@ -15,6 +15,7 @@ import com.senzaproject.createapp.R
 import com.senzaproject.createapp.ui.apk.ApkManagerScreen
 import com.senzaproject.createapp.ui.apk.ApkManagerViewModel
 import com.senzaproject.createapp.ui.builder.BuildScreen
+import com.senzaproject.createapp.ui.github.CloudBuildViewModel
 import com.senzaproject.createapp.ui.github.GitHubScreen
 import com.senzaproject.createapp.ui.github.GitHubViewModel
 import com.senzaproject.createapp.ui.keystore.KeystoreManagerScreen
@@ -138,7 +139,12 @@ fun CreateAppNavHost(
 
         composable(Routes.GITHUB) {
             val viewModel: GitHubViewModel = viewModel(factory = viewModelFactory)
-            GitHubScreen(viewModel = viewModel)
+            val cloudViewModel: CloudBuildViewModel = viewModel(factory = viewModelFactory)
+            GitHubScreen(
+                viewModel = viewModel,
+                cloudViewModel = cloudViewModel,
+                onOpenApkManager = { navController.navigateSecondary(Routes.APKS) },
+            )
         }
 
         composable(Routes.SETTINGS) {

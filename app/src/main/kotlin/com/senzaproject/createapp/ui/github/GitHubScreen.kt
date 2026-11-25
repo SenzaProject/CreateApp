@@ -62,6 +62,8 @@ import java.util.Date
 @Composable
 fun GitHubScreen(
     viewModel: GitHubViewModel,
+    cloudViewModel: CloudBuildViewModel,
+    onOpenApkManager: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -74,6 +76,17 @@ fun GitHubScreen(
             viewModel.consumeMessage()
         }
     }
+
+    val cloudMessage = cloudViewModel.message
+    LaunchedEffect(cloudMessage) {
+        if (cloudMessage != null) {
+            Toast.makeText(context, context.getString(cloudMessage.textRes()), Toast.LENGTH_LONG).show()
+            cloudViewModel.consumeMessage()
+        }
+    }
+    // Sasaran build cloud mengikuti proyek terpilih dan keadaan repository (commit/push/perubahan).
+    val cloudKey = listOf(viewModel.selectedProjectId, viewModel.status?.head?.id, viewModel.status?.ahead, viewModel.status?.changes?.size, viewModel.account?.login)
+    LaunchedEffect(cloudKey) { cloudViewModel.prepare(viewModel.selectedProjectId) }
 
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(title = stringResource(R.string.nav_github))
@@ -90,7 +103,7 @@ fun GitHubScreen(
                 when (viewModel.tab) {
                     GitTab.ACCOUNT -> AccountTab(viewModel)
                     GitTab.REPOS -> ReposTab(viewModel)
-                    GitTab.PROJECT -> ProjectTab(viewModel)
+                    GitTab.PROJECT -> ProjectTab(viewModel, cloudViewModel, onOpenApkManager)
                 }
             }
         }
@@ -223,7 +236,7 @@ private fun RepoCard(repo: RemoteRepo, enabled: Boolean, onClone: () -> Unit) {
 // ======================= Proyek =======================
 
 @Composable
-private fun ProjectTab(viewModel: GitHubViewModel) {
+private fun ProjectTab(viewModel: GitHubViewModel, cloudViewModel: CloudBuildViewModel, onOpenApkManager: () -> Unit) {
     val status = viewModel.status
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = ContentPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ProjectPicker(viewModel) }
@@ -244,6 +257,7 @@ private fun ProjectTab(viewModel: GitHubViewModel) {
             item { ActionsCard(viewModel, status) }
             if (status.state != RepoState.SAFE) item { ConflictCard(viewModel, status) }
             item { ChangesCard(viewModel, status) }
+            item { CloudBuildSection(cloudViewModel, onOpenApkManager) }
         }
     }
 }
