@@ -72,6 +72,13 @@ jobs:
       - name: Build APK debug
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Lint (laporan saja)
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: Cek build release
+        run: ./gradlew :app:assembleRelease --stacktrace
+
       - name: Upload APK debug
         uses: actions/upload-artifact@v4
         with:
