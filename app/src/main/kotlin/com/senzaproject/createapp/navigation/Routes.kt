@@ -16,6 +16,7 @@ object Routes {
     const val TERMINAL = "terminal"
     const val APKS = "apks"
     const val KEYSTORES = "keystores"
+    const val DEVICE = "device"
 
     /** File Explorer satu proyek. Id proyek hanya berisi huruf, angka, `_`, dan `-` sehingga aman di rute. */
     const val EXPLORER = "explorer/{projectId}"

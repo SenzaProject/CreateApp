@@ -121,6 +121,10 @@ fun CreateAppNavHost(
             )
         }
 
+        composable(Routes.DEVICE) {
+            com.senzaproject.createapp.ui.device.DeviceToolsScreen(onBack = { navController.popBackStack() })
+        }
+
         composable(Routes.KEYSTORES) {
             val viewModel: KeystoreManagerViewModel = viewModel(factory = viewModelFactory)
             KeystoreManagerScreen(
@@ -149,7 +153,9 @@ fun CreateAppNavHost(
 
         composable(Routes.SETTINGS) {
             val viewModel: SettingsViewModel = viewModel(factory = viewModelFactory)
-            SettingsScreen(viewModel = viewModel)
+            SettingsScreen(
+                onOpenDevice = { navController.navigateSecondary(Routes.DEVICE) },
+                viewModel = viewModel)
         }
 
         composable(Routes.EDITOR) {

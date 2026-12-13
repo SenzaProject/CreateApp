@@ -32,6 +32,7 @@ import com.senzaproject.createapp.ui.components.SectionCard
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     modifier: Modifier = Modifier,
+    onOpenDevice: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -45,6 +46,8 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                androidx.compose.material3.Button(onClick = onOpenDevice) { androidx.compose.material3.Text("Alat Perangkat") }
+
                 SectionCard(title = stringResource(R.string.settings_about_title)) {
                     KeyValueRow(
                         label = stringResource(R.string.settings_developer),
@@ -53,10 +56,6 @@ fun SettingsScreen(
                     KeyValueRow(
                         label = stringResource(R.string.settings_version),
                         value = BuildConfig.VERSION_NAME,
-                    )
-                    KeyValueRow(
-                        label = stringResource(R.string.settings_repository),
-                        value = REPOSITORY,
                     )
                 }
 
@@ -138,4 +137,3 @@ private fun ModulesCard(modules: List<ModuleInfo>) {
 }
 
 private const val DEVELOPER = "SenzaProject"
-private const val REPOSITORY = "github.com/SenzaProject/CreateApp"
