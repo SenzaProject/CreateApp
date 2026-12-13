@@ -61,6 +61,7 @@ class BuildViewModel(
     private val settings: BuildSettingsStore,
     observeProjects: ObserveProjectsUseCase,
     private val termux: TermuxEnvironment,
+    val files: com.senzaproject.createapp.domain.project.ProjectFilesRepository,
     /** Jumlah keystore tersimpan (Tahap 8); dipakai untuk peringatan build release tanpa penandatanganan. */
     private val countKeystores: () -> Int = { 0 },
 ) : ViewModel() {

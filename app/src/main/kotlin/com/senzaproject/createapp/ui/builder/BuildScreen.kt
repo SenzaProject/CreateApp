@@ -76,6 +76,7 @@ import com.senzaproject.createapp.domain.builder.BuildStatus
 import com.senzaproject.createapp.domain.builder.BuildType
 import com.senzaproject.createapp.domain.builder.CheckLevel
 import com.senzaproject.createapp.domain.builder.IssueSeverity
+import com.senzaproject.createapp.domain.project.ProjectFilesRepository
 import com.senzaproject.createapp.domain.builder.WorkspaceLayout
 import com.senzaproject.createapp.domain.project.Project
 import com.senzaproject.createapp.domain.terminal.TermuxStatus
@@ -211,7 +212,7 @@ fun BuildScreen(
                     item { ArtifactsCard(build = build) }
                 }
                 if (build.issues.isNotEmpty()) {
-                    item { IssuesCard(build = build) }
+                    item { IssuesCard(build = build, files = viewModel.files) }
                 }
                 if (build.logLines.isNotEmpty() || build.liveLines.isNotEmpty()) {
                     item { LogCard(build = build) }
@@ -606,9 +607,12 @@ private fun ArtifactRow(artifact: BuildArtifact) {
 }
 
 @Composable
-private fun IssuesCard(build: BuildState) {
+private fun IssuesCard(build: BuildState, files: ProjectFilesRepository) {
     SectionCard(title = stringResource(R.string.bld_section_issues, build.issues.size)) {
-        build.issues.take(MAX_SHOWN_ISSUES).forEach { issue -> IssueRow(issue) }
+        build.issues.sortedBy { it.severity != IssueSeverity.ERROR }.take(MAX_SHOWN_ISSUES).forEach { issue ->
+            IssueRow(issue)
+            build.request?.let { ErrorFixSection(issue, it.projectId, files) }
+        }
         if (build.issues.size > MAX_SHOWN_ISSUES || build.issuesTruncated) {
             Text(stringResource(R.string.bld_issues_truncated), style = MaterialTheme.typography.bodySmall)
         }

@@ -60,6 +60,7 @@ class AppViewModelFactory(
             settings = container.buildSettings,
             observeProjects = container.observeProjects,
             termux = container.termuxEnvironment,
+            files = container.projectFiles,
             countKeystores = { container.keystoreVault.list().size },
         ) as T
 
