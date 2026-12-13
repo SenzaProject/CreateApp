@@ -16,17 +16,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Tema gelap menjadi default sampai pengaturan tema tersedia (Tahap 13).
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-        )
+        val themeMode = com.senzaproject.createapp.ui.settings.ThemePrefs.read(this)
+        val barStyle = when (themeMode) {
+            ThemeMode.DARK -> SystemBarStyle.dark(Color.TRANSPARENT)
+            ThemeMode.LIGHT -> SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            ThemeMode.SYSTEM -> SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         val container = (application as CreateAppApplication).container
         val viewModelFactory = AppViewModelFactory(container)
 
         setContent {
-            CreateAppTheme(themeMode = ThemeMode.DARK) {
+            CreateAppTheme(themeMode = themeMode) {
                 CreateAppRoot(viewModelFactory = viewModelFactory)
             }
         }

@@ -48,6 +48,8 @@ fun SettingsScreen(
             ) {
                 androidx.compose.material3.Button(onClick = onOpenDevice) { androidx.compose.material3.Text("Alat Perangkat") }
 
+                PreferencesSection()
+
                 SectionCard(title = stringResource(R.string.settings_about_title)) {
                     KeyValueRow(
                         label = stringResource(R.string.settings_developer),
